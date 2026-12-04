@@ -143,6 +143,10 @@ wscript "<kit>\launch-deepseek-harness.vbs" --simulate
 
 ## Changelog
 
+### 0.1.3
+
+- On a dark theme the native checkboxes inside the card follow too (the plugin section now sets `color-scheme`), so no white squares remain.
+
 ### 0.1.2
 
 The settings card now follows the DSH light/dark theme. Every color is taken from the `--dsw-alias-*` theme tokens, so on a dark theme the card is dark with light text instead of white with black text; buttons, banners and error states follow too. The light theme looks the same as before.

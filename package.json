@@ -47,12 +47,12 @@
     "LICENSE"
   ],
   "author": "dsh-gn-boot contributors",
-  "homepage": "https://github.com/OWNER/dsh-gn-boot#readme",
+  "homepage": "https://github.com/wysnaaC/dsh-gn-boot#readme",
   "bugs": {
-    "url": "https://github.com/OWNER/dsh-gn-boot/issues"
+    "url": "https://github.com/wysnaaC/dsh-gn-boot/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/OWNER/dsh-gn-boot.git"
+    "url": "git+https://github.com/wysnaaC/dsh-gn-boot.git"
   }
 }

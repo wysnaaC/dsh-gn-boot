@@ -40,7 +40,7 @@
 从插件市场安装（收录后可在市场搜索 “GN-0000” / `dsh-gn-boot`），或使用 Release 包：
 
 ```powershell
-dsh plugin --profile desktop add https://github.com/OWNER/dsh-gn-boot/releases/latest/download/dsh-gn-boot.tgz
+dsh plugin --profile desktop add https://github.com/wysnaaC/dsh-gn-boot/releases/latest/download/dsh-gn-boot.tgz
 ```
 
 安装插件后重启一次 DSH，在 **设置 → 启动动画** 中点击「安装并启用」。

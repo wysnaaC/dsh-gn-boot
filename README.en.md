@@ -40,7 +40,7 @@ Requires **Windows 10/11 x64** and **DSH Desktop 0.2.2-rc.3 or newer**.
 Install from the plugin market (search "GN-0000" / `dsh-gn-boot` once listed), or from the release tarball:
 
 ```powershell
-dsh plugin --profile desktop add https://github.com/OWNER/dsh-gn-boot/releases/latest/download/dsh-gn-boot.tgz
+dsh plugin --profile desktop add https://github.com/wysnaaC/dsh-gn-boot/releases/latest/download/dsh-gn-boot.tgz
 ```
 
 Restart DSH once after installing the plugin, then open **Settings → 启动动画 (Startup animation)** and click **安装并启用 (Install and enable)**.

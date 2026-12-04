@@ -20,6 +20,7 @@ A white-background mecha boot sequence for the **DeepSeek Harness desktop app**.
 - Does not patch `app.asar`, does not inject into the DSH process, makes no outbound network request. Coordination uses a temporary 127.0.0.1 port.
 - Shortcuts are backed up before being rewritten and can be restored from the settings page; uninstall restores them automatically.
 - Settings page: install/enable, preview, rebuild runtime, restore shortcuts, open install folder, uninstall.
+- Press `T` during playback to trigger TRANS-AM: the mech itself turns red-hot (silhouette gradient, chest core, outer glow, red line art) while the HUD accents turn red; it returns to normal after about 1.2 seconds. Without the key, the mech stays white line art.
 
 ## Screenshots
 
@@ -27,7 +28,7 @@ Online stage (driven by real process/window signals):
 
 ![Online stage](docs/screenshots/boot-01-online-crop.png)
 
-Handoff stage (TRANS-AM handoff and fade once the main window is ready):
+Handoff stage (burst banner and fade once the main window is ready):
 
 ![Handoff stage](docs/screenshots/boot-02-ready-crop.png)
 
@@ -63,7 +64,19 @@ Restart DSH once after installing the plugin, then open **Settings → 启动动
 | Restore shortcuts / disable | Restore every taken-over shortcut, keep installed files |
 | Uninstall | Restore shortcuts and delete the kit directory |
 
-During playback, `Space` / `Esc` skips; `T` triggers the TRANS-AM effect.
+During playback, `Space` / `Esc` skips; `T` triggers TRANS-AM (see below).
+
+### TRANS-AM
+
+Press `T` while the animation is playing. The mech turns from white line art into a red-hot state: a silhouette-masked red gradient, chest core, outer glow and red line art, while the HUD accents turn red and the frame shakes briefly. It returns to normal after about 1.2 seconds and only affects the animation, never the DSH launch.
+
+Normal state:
+
+![Normal state](docs/screenshots/transam-01-before.png)
+
+After pressing `T`:
+
+![TRANS-AM body reddening](docs/screenshots/transam-02-after.png)
 
 ### Install locations
 
@@ -152,7 +165,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 
 ### 0.1.5
 
-- TRANS-AM no longer tints the whole image: only the mech itself reddens, using a silhouette mask for the hot body gradient plus a chest core, outer glow and red line art.
+- Press `T` to trigger TRANS-AM: no more full-image tint — only the mech itself reddens, using a silhouette mask for the hot body gradient plus a chest core, outer glow and red line art.
 - Added `mech_mask` / `mech_glow` / `mech_cut` / `mech_red`; removed the old `#tint` layer and SVG filter.
 - The picture is unchanged when TRANS-AM is not triggered.
 

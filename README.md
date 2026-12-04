@@ -20,6 +20,7 @@
 - 不改 `app.asar`、不注入 DSH 进程、不联网；所有协调都在 127.0.0.1 的临时端口上完成。
 - 快捷方式改写前先备份，设置页可一键还原；卸载时自动还原。
 - 设置页提供：安装/启用、预览、重建运行时、还原快捷方式、打开安装目录、卸载。
+- 动画播放中按 `T` 触发 TRANS-AM：机甲本体转为红热状态（剪影渐变 + 胸口热核 + 外层辉光 + 红色线稿），HUD 强调色同步转红，约 1.2 秒后恢复；不触发时保持白底线稿。
 
 ## 截图
 
@@ -27,7 +28,7 @@
 
 ![在线阶段](docs/screenshots/boot-01-online-crop.png)
 
-交接阶段（主窗口就绪后 TRANS-AM 交接并淡出）：
+交接阶段（主窗口就绪后爆发横幅并淡出）：
 
 ![交接阶段](docs/screenshots/boot-02-ready-crop.png)
 
@@ -65,7 +66,19 @@ dsh plugin --profile desktop add https://github.com/wysnaaC/dsh-gn-boot/releases
 | 还原快捷方式 / 停用 | 还原所有已接管的快捷方式，保留安装文件 |
 | 卸载 | 还原快捷方式并删除动画套件目录 |
 
-快捷键：动画播放中按 `Space` / `Esc` 跳过，按 `T` 播放 TRANS-AM 特效。
+快捷键：动画播放中按 `Space` / `Esc` 跳过，按 `T` 触发 TRANS-AM（见下文）。
+
+### TRANS-AM 特效
+
+动画播放中按 `T`，机甲进入 TRANS-AM：机身由白底线稿转为红色热化状态，HUD 强调色同步转红，画面轻微震动，约 1.2 秒后恢复。只在动画播放期间生效，不影响 DSH 启动。
+
+普通状态：
+
+![普通状态](docs/screenshots/transam-01-before.png)
+
+按 `T` 后：
+
+![TRANS-AM 机身发红](docs/screenshots/transam-02-after.png)
 
 ### 安装位置
 
@@ -156,7 +169,7 @@ wscript "<安装目录>\launch-deepseek-harness.vbs" --simulate
 
 ### 0.1.5
 
-- TRANS-AM 不再整张盖红色半透明层，只让机甲本体发红：按机甲剪影生成机身红热渐变，叠加胸口热核、外层辉光与红色线稿。
+- 按 `T` 触发 TRANS-AM：不再整张盖红色半透明层，只让机甲本体发红——按机甲剪影生成机身红热渐变，叠加胸口热核、外层辉光与红色线稿。
 - 新增 `mech_mask` / `mech_glow` / `mech_cut` / `mech_red` 资产；移除旧的 `#tint` 层和 SVG 滤镜。
 - 未触发 TRANS-AM 时画面与旧版一致。
 

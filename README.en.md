@@ -88,8 +88,8 @@ Working directory = kit directory; the icon still comes from the DSH executable.
 
 The animation shell needs an Electron runtime (`anim-shell\AnimShell.exe` plus sibling resources). The installer **hard-links** the files from the DSH install directory when possible:
 
-- Same volume: hard links, no additional disk usage (about 330 MB is reported but only directory entries are added).
-- Cross volume: falls back to copying, roughly 330 MB extra.
+- Same volume: hard links, no additional disk usage (about 370 MB is reported but only directory entries are added).
+- Cross volume: falls back to copying, roughly 370 MB extra.
 - The shell shares DSH's bytes, so a DSH upgrade requires a rebuild. The plugin checks the source executable's mtime/size 15 seconds after startup and rebuilds automatically; **Rebuild runtime** does it manually.
 
 ## Compatibility

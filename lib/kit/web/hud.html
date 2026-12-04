@@ -31,8 +31,28 @@
            height: 64vh; aspect-ratio: 2730 / 1536; }
   #mech { width: 100%; height: 100%; display: block; object-fit: contain;
           clip-path: inset(0 0 calc(100% - var(--reveal, 0%)) 0); }
-  #tint { position: absolute; inset: 0; mix-blend-mode: multiply; background: var(--tint, #fff);
-          opacity: var(--tint-o, 0); clip-path: inset(0 0 calc(100% - var(--reveal, 0%)) 0); }
+  /* 机身红化：剪影蒙版内的红色热渐变（multiply 保留墨线），外加模糊剪影光晕与胸口热核 */
+  #mechAura { position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    background: radial-gradient(52% 48% at 50% 40%, #ff6a34 0%, #ff2418 42%, #c8000c 76%, rgba(120,0,0,0) 100%);
+    -webkit-mask: url(../assets/mech_glow.png) center / contain no-repeat;
+            mask: url(../assets/mech_glow.png) center / contain no-repeat;
+    transition: opacity .3s ease;
+    clip-path: inset(0 0 calc(100% - var(--reveal, 0%)) 0); }
+  #mechBody { position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    background: radial-gradient(46% 42% at 50% 36%, #ffc08a 0%, #ff4a28 22%, #e80c14 58%, #b00010 86%, #8a0008 100%);
+    -webkit-mask: url(../assets/mech_mask.png) center / contain no-repeat;
+            mask: url(../assets/mech_mask.png) center / contain no-repeat;
+    mix-blend-mode: multiply; transition: opacity .24s ease;
+    clip-path: inset(0 0 calc(100% - var(--reveal, 0%)) 0); }
+  #mechCore { position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    background: radial-gradient(15% 14% at 50% 33%, rgba(255,250,235,.9) 0%, rgba(255,190,110,.45) 48%, rgba(255,90,40,0) 78%);
+    -webkit-mask: url(../assets/mech_mask.png) center / contain no-repeat;
+            mask: url(../assets/mech_mask.png) center / contain no-repeat;
+    mix-blend-mode: screen; transition: opacity .24s ease;
+    clip-path: inset(0 0 calc(100% - var(--reveal, 0%)) 0); }
+  #mechRed { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
+    pointer-events: none; opacity: 0; transition: opacity .24s ease;
+    clip-path: inset(0 0 calc(100% - var(--reveal, 0%)) 0); }
   #scan { position: absolute; left: -4%; width: 108%; height: 2px; background: var(--c1);
           box-shadow: 0 0 18px 2px rgba(0, 194, 240, .7); opacity: var(--scan-o, 0);
           top: var(--reveal, 0%); }
@@ -117,6 +137,10 @@
   #dbg { position: absolute; left: 3.2vh; top: 12vh; font-size: 1.2vh; color: #c00; white-space: pre-wrap; }
   body.ta { --c1: #ff3b30; --c2: #ff5a3c; --c3: #ff8a1e; --c4: #ffb01e; --c5: #e8302a; }
   body.ta #num { color: #c8102e; }
+  body.ta #mechBody { opacity: .88; }
+  body.ta #mechAura { opacity: .55; }
+  body.ta #mechCore { opacity: .45; }
+  body.ta #mechRed { opacity: .9; }
   body.shake #stage { animation: shake .42s linear; }
   @keyframes shake { 0%,100% { transform: translate(-50%,-50%); }
     20% { transform: translate(calc(-50% + .5vh), calc(-50% - .3vh)); }
@@ -128,8 +152,11 @@
 <body>
 
 <div id="stage" class="abs">
-  <img id="mech" src="../assets/mech.png" alt="">
-  <div id="tint"></div>
+  <div id="mechAura"></div>
+  <img id="mech" src="../assets/mech_cut.png" alt="">
+  <div id="mechBody"></div>
+  <div id="mechCore"></div>
+  <img id="mechRed" src="../assets/mech_red.png" alt="" aria-hidden="true">
   <div id="scan"></div>
   <div class="shoulder" style="left:39.0%; top:15.8%"><b>GN DRIVE 01</b><i>PROCESS</i><u id="sh1">--</u></div>
   <div class="shoulder" style="left:61.0%; top:15.8%"><b>GN DRIVE 02</b><i>WINDOW</i><u id="sh2">--</u></div>

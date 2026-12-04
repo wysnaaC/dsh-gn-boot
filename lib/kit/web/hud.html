@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>GN-0000 · DEEPSEEK HARNESS</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  :root {
+    --ink: #101418;
+    --dim: #7d8894;
+    --line: #d5dade;
+    --panel: #f2f4f6;
+    --c1: #00c2f0;
+    --c2: #2f6bff;
+    --c3: #e0408c;
+    --c4: #ff8a1e;
+    --c5: #e8302a;
+    --u: 1vh;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #fff; }
+  body {
+    font-family: Bahnschrift, 'Segoe UI', 'Microsoft YaHei UI', sans-serif;
+    color: var(--ink); cursor: none; user-select: none;
+  }
+  .mono { font-family: Consolas, 'Cascadia Mono', monospace; }
+  .abs { position: absolute; }
+
+  /* 机体层：与图片同框，内部用百分比定位肩部圆 */
+  #stage { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+           height: 64vh; aspect-ratio: 2730 / 1536; }
+  #mech { width: 100%; height: 100%; display: block; object-fit: contain;
+          clip-path: inset(0 0 calc(100% - var(--reveal, 0%)) 0); }
+  #tint { position: absolute; inset: 0; mix-blend-mode: multiply; background: var(--tint, #fff);
+          opacity: var(--tint-o, 0); clip-path: inset(0 0 calc(100% - var(--reveal, 0%)) 0); }
+  #scan { position: absolute; left: -4%; width: 108%; height: 2px; background: var(--c1);
+          box-shadow: 0 0 18px 2px rgba(0, 194, 240, .7); opacity: var(--scan-o, 0);
+          top: var(--reveal, 0%); }
+
+  .shoulder { position: absolute; width: 12%; aspect-ratio: 1; transform: translate(-50%, -50%);
+              border: .32vh solid var(--ink); border-radius: 50%; background: rgba(255, 255, 255, .78);
+              display: flex; flex-direction: column; align-items: center; justify-content: center;
+              gap: .25vh; opacity: var(--sh-o, 0); transition: opacity .25s; }
+  .shoulder b { font-size: 1.55vh; letter-spacing: .12em; font-weight: 600; }
+  .shoulder i { font-size: 1.15vh; letter-spacing: .1em; color: var(--dim); font-style: normal; }
+  .shoulder u { font-size: 1.7vh; letter-spacing: .06em; text-decoration: none; font-weight: 600; }
+
+  /* 中心圆环 */
+  #ring { position: absolute; left: 50%; top: 47%; transform: translate(-50%, -50%);
+          width: 62vh; height: 62vh; overflow: visible; }
+  #ring circle, #ring path, #ring line { fill: none; }
+  #num { position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%);
+         font-size: 9.2vh; font-weight: 600; letter-spacing: .02em; color: var(--ink);
+         text-shadow: 0 0 1.2vh #fff, 0 0 2.4vh #fff, 0 0 .4vh #fff; font-variant-numeric: tabular-nums;
+         transition: opacity .12s; }
+  #num small { font-size: 2.6vh; letter-spacing: .2em; margin-left: .6vh; color: var(--dim); }
+  #bar { position: absolute; left: 50%; top: 56%; transform: translate(-50%, -50%);
+         min-width: 30vh; padding: .7vh 2.2vh; background: var(--ink); color: #fff;
+         font-size: 1.75vh; letter-spacing: .34em; text-align: center; white-space: nowrap;
+         opacity: var(--bar-o, 0); transition: opacity .2s; }
+
+  /* 两侧遥测按钮列 */
+  .col { position: absolute; top: 50%; transform: translateY(-50%); display: flex;
+         flex-direction: column; gap: 1.1vh; width: 15vh; }
+  .col.l { left: 3.2vh; } .col.r { right: 3.2vh; }
+  .btn { position: relative; background: var(--panel); border: 1px solid var(--line);
+         border-radius: .7vh; padding: .75vh 1.1vh; transition: transform .16s, border-color .16s, background .16s;
+         overflow: hidden; }
+  .btn:hover { transform: scale(1.09); border-color: var(--ink); background: #fff; z-index: 5; }
+  .btn u { display: block; font-size: 1.05vh; letter-spacing: .26em; color: var(--dim); text-decoration: none; }
+  .btn b { display: block; font-size: 1.85vh; font-weight: 600; letter-spacing: .04em; margin-top: .15vh;
+           white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .btn em { display: block; font-size: 1.02vh; color: var(--dim); font-style: normal; letter-spacing: .12em;
+            max-height: 0; opacity: 0; transition: max-height .16s, opacity .16s, margin .16s; }
+  .btn:hover em { max-height: 2vh; opacity: 1; margin-top: .3vh; }
+  .btn.on { border-color: var(--c1); }
+  .btn.on u { color: #0a8fb4; }
+
+  /* 底部里程碑灯 */
+  #lamps { position: absolute; left: 50%; bottom: 3.4vh; transform: translateX(-50%);
+           display: flex; gap: 1.4vh; }
+  .lamp { width: 11vh; background: var(--panel); border: 1px solid var(--line); border-radius: .6vh;
+          padding: .55vh .8vh .7vh; }
+  .lamp i { display: block; height: .45vh; background: #dfe3e6; border-radius: .3vh; overflow: hidden; }
+  .lamp i::after { content: ''; display: block; height: 100%; background: var(--c1);
+                   transform: scaleX(var(--p, 0)); transform-origin: left; transition: transform .22s; }
+  .lamp u { display: block; margin-top: .45vh; font-size: 1.05vh; letter-spacing: .26em;
+            color: var(--dim); text-decoration: none; }
+  .lamp.on { border-color: var(--c1); } .lamp.on u { color: var(--ink); }
+
+  #brand { left: 3.2vh; top: 3vh; }
+  #brand b { display: block; font-size: 2.1vh; letter-spacing: .32em; font-weight: 600; }
+  #brand span { display: block; font-size: 1.1vh; letter-spacing: .3em; color: var(--dim); margin-top: .3vh; }
+  #meta { right: 3.2vh; top: 3vh; text-align: right; }
+  #meta b { display: block; font-size: 1.5vh; letter-spacing: .3em; font-weight: 600; }
+  #meta span { display: block; font-size: 1.1vh; letter-spacing: .28em; color: var(--dim); margin-top: .3vh; }
+  #hint { right: 3.2vh; bottom: 3.4vh; font-size: 1.1vh; letter-spacing: .3em; color: var(--dim); }
+
+  /* 完成与爆发 */
+  #complete { position: absolute; left: 0; right: 0; top: 46%; height: 7.4vh; background: var(--ink);
+              color: #fff; display: flex; align-items: center; justify-content: center;
+              font-size: 3.6vh; letter-spacing: 1.1em; padding-left: 1.1em;
+              transform: scaleX(var(--cx, 0)); opacity: var(--co, 1);
+              transition: transform .18s cubic-bezier(.2, .9, .2, 1), opacity .2s; }
+  #burst { position: absolute; left: 0; right: 0; top: 38%; height: 13vh;
+           background: linear-gradient(100deg, #e0408c 0%, #ff5a3c 45%, #ff8a1e 100%);
+           color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center;
+           gap: .5vh; opacity: var(--bo, 0); transform: translateY(var(--by, 3vh)); transition: opacity .2s, transform .25s; }
+  #burst b { font-size: 4.4vh; letter-spacing: .5em; padding-left: .5em; font-weight: 600; }
+  #burst span { font-size: 1.35vh; letter-spacing: .5em; padding-left: .5em; opacity: .92; }
+  #flash { position: absolute; background: #fff; opacity: 0; }
+  #veil { position: absolute; inset: 0; background: #fff; opacity: 0; }
+  #err { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center;
+         justify-content: center; gap: 1.6vh; background: #fff; }
+  #err h1 { font-size: 3vh; letter-spacing: .4em; color: var(--c5); font-weight: 600; }
+  #err p { font-size: 1.2vh; letter-spacing: .3em; color: var(--dim); }
+  #dbg { position: absolute; left: 3.2vh; top: 12vh; font-size: 1.2vh; color: #c00; white-space: pre-wrap; }
+  body.ta { --c1: #ff3b30; --c2: #ff5a3c; --c3: #ff8a1e; --c4: #ffb01e; --c5: #e8302a; }
+  body.ta #num { color: #c8102e; }
+  body.shake #stage { animation: shake .42s linear; }
+  @keyframes shake { 0%,100% { transform: translate(-50%,-50%); }
+    20% { transform: translate(calc(-50% + .5vh), calc(-50% - .3vh)); }
+    40% { transform: translate(calc(-50% - .5vh), calc(-50% + .3vh)); }
+    60% { transform: translate(calc(-50% + .35vh), calc(-50% + .2vh)); }
+    80% { transform: translate(calc(-50% - .3vh), calc(-50% - .2vh)); } }
+</style>
+</head>
+<body>
+
+<div id="stage" class="abs">
+  <img id="mech" src="../assets/mech.png" alt="">
+  <div id="tint"></div>
+  <div id="scan"></div>
+  <div class="shoulder" style="left:39.0%; top:15.8%"><b>GN DRIVE 01</b><i>PROCESS</i><u id="sh1">--</u></div>
+  <div class="shoulder" style="left:61.0%; top:15.8%"><b>GN DRIVE 02</b><i>WINDOW</i><u id="sh2">--</u></div>
+</div>
+
+<svg id="ring" viewBox="-100 -100 200 200"></svg>
+<div id="num" class="abs mono">0.00<small>SEC</small></div>
+<div id="bar" class="abs">STANDBY</div>
+
+<div class="col l abs">
+  <div class="btn" id="b0"><u>PROCESS</u><b class="mono">--</b><em>DeepSeek Harness.exe 进程</em></div>
+  <div class="btn" id="b1"><u>CPU</u><b class="mono">--</b><em>进程 CPU 占用</em></div>
+  <div class="btn" id="b2"><u>MEMORY</u><b class="mono">--</b><em>工作集</em></div>
+  <div class="btn" id="b3"><u>THREADS</u><b class="mono">--</b><em>线程数</em></div>
+  <div class="btn" id="b4"><u>HANDLES</u><b class="mono">--</b><em>句柄数</em></div>
+  <div class="btn" id="b5"><u>INSTANCES</u><b class="mono">--</b><em>DSH 进程数</em></div>
+</div>
+<div class="col r abs">
+  <div class="btn" id="b6"><u>WINDOW</u><b class="mono">--</b><em>主窗口尺寸</em></div>
+  <div class="btn" id="b7"><u>POSITION</u><b class="mono">--</b><em>窗口左上角</em></div>
+  <div class="btn" id="b8"><u>STAGE</u><b class="mono">--</b><em>启动阶段</em></div>
+  <div class="btn" id="b9"><u>SYNC</u><b class="mono">--</b><em>双炉相位差</em></div>
+  <div class="btn" id="b10"><u>ELAPSED</u><b class="mono">--</b><em>自启动起</em></div>
+  <div class="btn" id="b11"><u>HANDOFF</u><b class="mono">--</b><em>交接目标</em></div>
+</div>
+
+<div id="lamps" class="abs">
+  <div class="lamp" id="l0"><i></i><u>PROCESS</u></div>
+  <div class="lamp" id="l1"><i></i><u>WINDOW</u></div>
+  <div class="lamp" id="l2"><i></i><u>VISIBLE</u></div>
+  <div class="lamp" id="l3"><i></i><u>READY</u></div>
+</div>
+
+<div id="brand" class="abs"><b>GN-0000</b><span>DEEPSEEK HARNESS · TWIN DRIVE SYSTEM</span></div>
+<div id="meta" class="abs"><b id="metaA">STARTUP SEQUENCE</b><span id="metaB" class="mono">--</span></div>
+<div id="hint" class="abs">SPACE / ESC · SKIP　T · TRANS-AM</div>
+
+<div id="complete" class="abs">COMPLETE</div>
+<div id="burst" class="abs"><b>TRANS-AM BURST</b><span>GN-0000 · HANDOFF TO DSH</span></div>
+<div id="flash" class="abs"></div>
+<div id="veil" class="abs"></div>
+<div id="err" class="abs"><h1>GN DRIVE · NO RESPONSE</h1><p>SPACE / ESC · 关闭并继续</p></div>
+<div id="dbg" class="abs"></div>
+
+<script type="module" src="hud.js"></script>
+</body>
+</html>

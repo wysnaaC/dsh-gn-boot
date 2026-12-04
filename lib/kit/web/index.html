@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>GN-0000 · DEEPSEEK HARNESS</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  :root {
+    --gn: #6cffb0;
+    --cy: #46c8ff;
+    --dim: rgba(120, 190, 220, .55);
+    --red: #ff3348;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #02050a; cursor: none; }
+  body { font-family: Consolas, 'Cascadia Mono', 'Courier New', monospace; color: var(--cy); }
+  #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .ui { position: absolute; pointer-events: none; user-select: none; }
+
+  #brand { left: 44px; top: 38px; line-height: 1.5; }
+  #brand b { display: block; font-weight: 400; font-size: 17px; letter-spacing: .34em; color: #d8f6ff; }
+  #brand span { display: block; font-size: 12px; letter-spacing: .3em; color: var(--dim); }
+
+  #status { left: 44px; bottom: 40px; font-size: 17px; letter-spacing: .26em; color: var(--gn);
+            text-shadow: 0 0 14px rgba(108, 255, 176, .45); white-space: nowrap; }
+  #status.err { color: var(--red); text-shadow: 0 0 14px rgba(255, 51, 72, .5); }
+
+  #ticks { left: 44px; bottom: 78px; display: flex; gap: 18px; }
+  .tick { width: 96px; }
+  .tick i { display: block; height: 2px; background: rgba(90, 150, 185, .28); position: relative; overflow: hidden; }
+  .tick i::after { content: ''; position: absolute; inset: 0; background: var(--gn);
+                   transform: scaleX(var(--p, 0)); transform-origin: left center;
+                   box-shadow: 0 0 10px rgba(108, 255, 176, .8); }
+  .tick u { display: block; margin-top: 7px; font-size: 11px; letter-spacing: .28em;
+            text-decoration: none; color: var(--dim); }
+  .tick.on u { color: #bff7dd; }
+
+  #hint { right: 44px; bottom: 40px; font-size: 12px; letter-spacing: .3em; color: var(--dim); }
+
+  #frame { border: 1px solid rgba(160, 255, 215, .95); opacity: 0;
+           box-shadow: 0 0 26px rgba(108, 255, 176, .6), inset 0 0 40px rgba(108, 255, 176, .16); }
+  #flash { opacity: 0;
+           background: radial-gradient(ellipse at center, rgba(234, 255, 246, .95) 0%, rgba(108, 255, 176, .55) 55%, rgba(108, 255, 176, .18) 100%); }
+  #veil { inset: 0; background: #02050a; opacity: 0; }
+  #err { inset: 0; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 18px; }
+  #err h1 { font-weight: 400; font-size: 20px; letter-spacing: .4em; color: var(--red); }
+  #err p { font-size: 12px; letter-spacing: .28em; color: var(--dim); }
+  #dbg { left: 44px; top: 96px; font-size: 12px; color: #ff8a8a; white-space: pre-wrap; max-width: 70vw; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "../vendor/three/build/three.module.js", "three/addons/": "../vendor/three/addons/" } }
+</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<div id="brand" class="ui"><b>GN-0000</b><span>DEEPSEEK HARNESS · TWIN DRIVE SYSTEM</span></div>
+<div id="ticks" class="ui">
+  <div class="tick" id="t0"><i></i><u>PROCESS</u></div>
+  <div class="tick" id="t1"><i></i><u>WINDOW</u></div>
+  <div class="tick" id="t2"><i></i><u>VISIBLE</u></div>
+  <div class="tick" id="t3"><i></i><u>READY</u></div>
+</div>
+<div id="status" class="ui">STANDBY</div>
+<div id="hint" class="ui">SPACE / ESC · SKIP</div>
+
+<div id="frame" class="ui"></div>
+<div id="flash" class="ui"></div>
+<div id="veil" class="ui"></div>
+<div id="err" class="ui"><h1>GN DRIVE · NO RESPONSE</h1><p>SPACE / ESC · 关闭并继续</p></div>
+<div id="dbg" class="ui"></div>
+
+<script type="module" src="boot.js"></script>
+</body>
+</html>

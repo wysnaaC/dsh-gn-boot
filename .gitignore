@@ -1,0 +1,8 @@
+node_modules/
+dist/
+logs/
+shell-data/
+shell.log
+*.log
+_ps-status.json
+last-preview.json

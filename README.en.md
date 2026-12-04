@@ -1,0 +1,146 @@
+# dsh-gn-boot · GN-0000 startup animation
+
+A white-background mecha boot sequence for the **DeepSeek Harness desktop app**. When you launch DSH, a frameless GN-0000 HUD plays first; once the real main window is visible and ready, it fades out and hands off.
+
+![GN-0000 startup sequence](docs/screenshots/boot-01-online-crop.png)
+
+## What it does
+
+- Opens a borderless, topmost animation window before the DSH main window appears.
+- The animation is driven by **real startup signals**: DSH process created, main window created, window visible, window title ready. It is not a fixed-duration fake animation.
+- After the main window is visible and ready, DSH is brought to the foreground, the animation fades for 340 ms, and the animation process exits.
+- Any failure falls back to launching DSH normally; the animation can never block startup.
+
+## Features
+
+- No browser chrome, no title bar, no Edge sync popup: the animation runs in a dedicated Electron shell that **hard-links the Electron runtime shipped with DSH** instead of downloading another one.
+- The plugin package is about 6 MB and ships **no binary**; the shell is assembled locally from the installed DSH.
+- Does not patch `app.asar`, does not inject into the DSH process, makes no outbound network request. Coordination uses a temporary 127.0.0.1 port.
+- Shortcuts are backed up before being rewritten and can be restored from the settings page; uninstall restores them automatically.
+- Settings page: install/enable, preview, rebuild runtime, restore shortcuts, open install folder, uninstall.
+
+## Screenshots
+
+Online stage (driven by real process/window signals):
+
+![Online stage](docs/screenshots/boot-01-online-crop.png)
+
+Handoff stage (TRANS-AM handoff and fade once the main window is ready):
+
+![Handoff stage](docs/screenshots/boot-02-ready-crop.png)
+
+Settings page (install, preview, rebuild, restore, uninstall):
+
+![Settings page](docs/screenshots/settings.png)
+
+## Install
+
+Requires **Windows 10/11 x64** and **DSH Desktop 0.2.2-rc.3 or newer**.
+
+Install from the plugin market (search "GN-0000" / `dsh-gn-boot` once listed), or from the release tarball:
+
+```powershell
+dsh plugin --profile desktop add https://github.com/OWNER/dsh-gn-boot/releases/latest/download/dsh-gn-boot.tgz
+```
+
+Restart DSH once after installing the plugin, then open **Settings → 启动动画 (Startup animation)** and click **安装并启用 (Install and enable)**.
+
+> Desktop-only: `dsh web` has no desktop window to cover, and the installer will report that it cannot find `DeepSeek Harness.exe`.
+
+## Usage
+
+| Action | Description |
+| --- | --- |
+| Install and enable | Deploy the kit, build the animation shell, bind launch entries |
+| Take over existing shortcuts | Back up and point existing DSH shortcuts at the animation launcher; restorable at any time |
+| Desktop dedicated entry | Create a separate `DeepSeek Harness (GN-0000)` shortcut, leave the originals untouched |
+| Preview | Play the animation once without launching DSH |
+| Rebuild runtime | Rebuild the shell after a DSH upgrade or move |
+| Restore shortcuts / disable | Restore every taken-over shortcut, keep installed files |
+| Uninstall | Restore shortcuts and delete the kit directory |
+
+During playback, `Space` / `Esc` skips; `T` triggers the TRANS-AM effect.
+
+### Install locations
+
+- Preferred: `<parent of the DSH install directory>\dsh-gn-boot-kit` (same volume as DSH, so its Electron runtime can be hard-linked).
+- Fallback: `%USERPROFILE%\.dsh\dsh-gn-boot-kit`.
+- State: `%USERPROFILE%\.dsh\dsh-gn-boot\state.json`.
+
+### What changes in shortcuts
+
+When "take over existing shortcuts" is enabled, the installer scans and rewrites `.lnk` files that target `DeepSeek Harness.exe` in:
+
+- Per-user Start Menu: `%APPDATA%\Microsoft\Windows\Start Menu\Programs`
+- Per-user Desktop: `%USERPROFILE%\Desktop` (and `OneDrive\Desktop`)
+- Common Start Menu / Common Desktop, when present
+- Taskbar pins, when present
+
+Each rewritten shortcut is backed up to `<kit>\backup-shortcuts\manifest.json` first, then retargeted to:
+
+```
+C:\Windows\System32\wscript.exe "<kit>\launch-deepseek-harness.vbs"
+```
+
+Working directory = kit directory; the icon still comes from the DSH executable. **Restore shortcuts / disable** or uninstall restores them from the manifest.
+
+## Runtime and disk usage
+
+The animation shell needs an Electron runtime (`anim-shell\AnimShell.exe` plus sibling resources). The installer **hard-links** the files from the DSH install directory when possible:
+
+- Same volume: hard links, no additional disk usage (about 330 MB is reported but only directory entries are added).
+- Cross volume: falls back to copying, roughly 330 MB extra.
+- The shell shares DSH's bytes, so a DSH upgrade requires a rebuild. The plugin checks the source executable's mtime/size 15 seconds after startup and rebuilds automatically; **Rebuild runtime** does it manually.
+
+## Compatibility
+
+- Windows 10/11 x64; uses Win32 window APIs and `wscript.exe`.
+- DSH Desktop `>=0.2.2-rc.3 <0.3.0` (`dsh.engines.dsh`).
+- No macOS / Linux support; `dsh web` can install the files but cannot play a desktop animation.
+- Requires a normal DSH installation where `DeepSeek Harness.exe` can be found; set `DSH_GN_APP` to override the path.
+
+## Troubleshooting
+
+- **Shortcut opens DSH without animation**: check `<kit>\logs\boot-*.log`. When the launcher cannot find DSH or the shell fails to start, it launches DSH directly.
+- **Animation disappears after a DSH upgrade**: click **Rebuild runtime**, or restart DSH and let the background rebuild run.
+- **Shortcuts were reset**: enable again; a DSH reinstall/upgrade may recreate the original shortcuts.
+- **Playback stalls**: make sure the DSH main window is not hidden behind another topmost window; the log records `proc / win / vis / ready` timings.
+- **Conflicts with other startup/theme plugins**: do not let two plugins take over the same shortcuts.
+
+## Uninstall and leftovers
+
+Uninstall restores every taken-over shortcut, removes the dedicated entries it created, and deletes the kit directory. The plugin state lives in `%USERPROFILE%\.dsh\dsh-gn-boot\state.json`; delete that folder to remove all traces.
+
+## Privacy
+
+- No outbound network requests; nothing is uploaded.
+- A local HTTP server on a random 127.0.0.1 port coordinates the shell and the launcher.
+- Only process and window metadata (title, class, rectangle) is enumerated; no screenshots, no window contents.
+- No changes to DSH's `app.asar` and no code injection into the DSH process.
+
+## Development
+
+```
+lib/index.js       Host half: installer, shortcut binding, HTTP routes, runtime build
+lib/client.js      Client half: the Settings → Startup animation page
+lib/kit/           Animation assets and launcher (boot-host.js, win32.js, web/, assets/, koffi)
+lib/kit/shortcuts.ps1  Scan/backup/rewrite/restore shortcuts
+test/host-test.mjs Headless installer test (fake ctx + fake req/res)
+```
+
+- Host half is a normal ESM plugin (`export const name/apply/inject`), routes under `/gn-boot`.
+- Client half is a DSH lazy-CJS classic script (`window.__ModuleLoader__.load`), only `require("react")`, no build step.
+- The shell combines `lib/kit/shell/app/main.js` with the Electron executable from DSH; the launcher runs `boot-host.js` with `ELECTRON_RUN_AS_NODE=1`, so no system Node.js is required.
+- The VBS launcher must be saved as UTF-16LE with BOM, otherwise `wscript` mis-parses it under the system code page.
+
+Local test:
+
+```powershell
+node test/host-test.mjs install
+node test/host-test.mjs status
+wscript "<kit>\launch-deepseek-harness.vbs" --simulate
+```
+
+## License
+
+MIT

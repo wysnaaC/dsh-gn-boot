@@ -1,0 +1,6 @@
+# DeepSeek Harness GN-0000 boot animation
+# The host half installs the animation kit and manages the Windows launcher;
+# the client half renders the settings page.
+- insert:
+    - id: dsh-gn-boot
+      name: dsh-gn-boot

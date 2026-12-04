@@ -1,0 +1,58 @@
+{
+  "name": "dsh-gn-boot",
+  "version": "0.1.0",
+  "description": "GN-0000 mecha startup animation for the DeepSeek Harness desktop app. Installs a frameless Electron boot window that plays before the main window appears, then fades and hands off. Ships no binary: the shell hard-links the app's own Electron runtime (falls back to a copy on another volume). Settings page: install, preview, enable, rebuild, restore, uninstall.",
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "startup",
+    "boot",
+    "animation",
+    "splash",
+    "windows",
+    "desktop"
+  ],
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "engines": {
+      "dsh": ">=0.2.2-rc.3 <0.3.0"
+    },
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "react-dom"
+      ]
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.1.0",
+    "react": "^18.2.0"
+  },
+  "files": [
+    "lib",
+    "cordis.patch.yml",
+    "README.md",
+    "README.en.md",
+    "LICENSE"
+  ],
+  "author": "dsh-gn-boot contributors",
+  "homepage": "https://github.com/OWNER/dsh-gn-boot#readme",
+  "bugs": {
+    "url": "https://github.com/OWNER/dsh-gn-boot/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OWNER/dsh-gn-boot.git"
+  }
+}

@@ -2,6 +2,8 @@
 
 A white-background mecha boot sequence for the **DeepSeek Harness desktop app**. When you launch DSH, a frameless GN-0000 HUD plays first; once the real main window is visible and ready, it fades out and hands off.
 
+[Changelog](CHANGELOG.md) · [中文](README.md)
+
 ![GN-0000 startup sequence](docs/screenshots/boot-01-online-crop.png)
 
 ## What it does
@@ -146,6 +148,14 @@ wscript "<kit>\launch-deepseek-harness.vbs" --simulate
 
 ## Changelog
 
+See [CHANGELOG.md](CHANGELOG.md) for the full history.
+
+### 0.1.5
+
+- TRANS-AM no longer tints the whole image: only the mech itself reddens, using a silhouette mask for the hot body gradient plus a chest core, outer glow and red line art.
+- Added `mech_mask` / `mech_glow` / `mech_cut` / `mech_red`; removed the old `#tint` layer and SVG filter.
+- The picture is unchanged when TRANS-AM is not triggered.
+
 ### 0.1.4
 - Docs: state that the plugin must be installed as a profile bundle, and add troubleshooting for a missing "Startup animation" card (a development injection plus the bundle instance collide on `/gn-boot`).
 
@@ -161,6 +171,13 @@ The settings card now follows the DSH light/dark theme. Every color is taken fro
 
 - Fix a cold-start failure: the launcher runs with `ELECTRON_RUN_AS_NODE=1`, and that variable used to leak into the spawned `DeepSeek Harness.exe`, which then started in Node mode, never created a window, and made the animation look like a crash. The app is now spawned with `ELECTRON_RUN_AS_NODE` and `NODE_OPTIONS` stripped.
 - Window wait raised from 16s to 60s and the hard stop from 24s to 90s, so slower machines no longer hit a false timeout.
+
+### 0.1.0
+
+- First release: the GN-0000 white-background mech startup animation.
+- A frameless Electron shell plays it and hard-links DSH's own Electron runtime, so no extra runtime is downloaded or occupied.
+- Driven by real startup signals: DSH process → main window → visible → title ready; on handoff DSH is brought to the front and the animation fades out in 340 ms.
+- Takes over desktop / Start Menu shortcuts after backing them up, with one-click restore; the settings card installs, previews, rebuilds the runtime and uninstalls.
 
 ## License
 

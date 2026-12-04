@@ -2,6 +2,8 @@
 
 给 **DeepSeek Harness 桌面端**用的白底机甲启动动画：打开 DSH 时先播放一段全屏 GN-0000 HUD 启动序列，等主窗口真正出现后淡出并交接。
 
+[更新日志](CHANGELOG.md) · [English](README.en.md)
+
 ![GN-0000 启动序列](docs/screenshots/boot-01-online-crop.png)
 
 ## 它做什么
@@ -150,6 +152,14 @@ wscript "<安装目录>\launch-deepseek-harness.vbs" --simulate
 
 ## 更新日志
 
+完整版本记录见 [CHANGELOG.md](CHANGELOG.md)。
+
+### 0.1.5
+
+- TRANS-AM 不再整张盖红色半透明层，只让机甲本体发红：按机甲剪影生成机身红热渐变，叠加胸口热核、外层辉光与红色线稿。
+- 新增 `mech_mask` / `mech_glow` / `mech_cut` / `mech_red` 资产；移除旧的 `#tint` 层和 SVG 滤镜。
+- 未触发 TRANS-AM 时画面与旧版一致。
+
 ### 0.1.4
 - 文档：说明必须作为 profile bundle 安装，补充「设置页找不到启动动画卡片」的排查步骤（开发注入器与 bundle 双实例会导致 `/gn-boot` 路由冲突）。
 
@@ -165,6 +175,13 @@ wscript "<安装目录>\launch-deepseek-harness.vbs" --simulate
 
 - 修复冷启动失败的严重问题：启动器以 `ELECTRON_RUN_AS_NODE=1` 运行，该变量此前会随环境传给即将启动的 `DeepSeek Harness.exe`，导致 DSH 以 Node 模式启动、不创建窗口，动画超时退出后看起来像「闪退 / 打不开」。现在启动应用前会剥掉 `ELECTRON_RUN_AS_NODE` 与 `NODE_OPTIONS`。
 - 无窗口等待从 16s 放宽到 60s、强制收场从 24s 放宽到 90s，慢机器冷启动不再误报超时。
+
+### 0.1.0
+
+- 首个版本：GN-0000 白底机甲启动动画插件。
+- 无边框 Electron 壳播放动画，通过硬链接复用 DSH 自带的 Electron 运行时，不重复下载/占用一份运行时。
+- 按真实启动信号推进：DSH 进程出现 → 主窗口创建 → 窗口可见 → 标题就绪；交接时把 DSH 提到前台，动画 340ms 淡出。
+- 接管桌面 / 开始菜单快捷方式，改写前先备份，设置页可一键还原；设置页提供安装、预览、重建运行时、卸载。
 
 ## License
 

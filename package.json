@@ -1,6 +1,6 @@
 {
   "name": "dsh-gn-boot",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "GN-0000 mecha startup animation for the DeepSeek Harness desktop app. Installs a frameless Electron boot window that plays before the main window appears, then fades and hands off. Ships no binary: the shell hard-links the app's own Electron runtime (falls back to a copy on another volume). Settings page: install, preview, enable, rebuild, restore, uninstall.",
   "type": "module",
   "license": "MIT",

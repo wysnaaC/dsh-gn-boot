@@ -141,6 +141,13 @@ node test/host-test.mjs status
 wscript "<kit>\launch-deepseek-harness.vbs" --simulate
 ```
 
+## Changelog
+
+### 0.1.1
+
+- Fix a cold-start failure: the launcher runs with `ELECTRON_RUN_AS_NODE=1`, and that variable used to leak into the spawned `DeepSeek Harness.exe`, which then started in Node mode, never created a window, and made the animation look like a crash. The app is now spawned with `ELECTRON_RUN_AS_NODE` and `NODE_OPTIONS` stripped.
+- Window wait raised from 16s to 60s and the hard stop from 24s to 90s, so slower machines no longer hit a false timeout.
+
 ## License
 
 MIT

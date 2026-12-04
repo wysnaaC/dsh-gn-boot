@@ -145,6 +145,13 @@ node test/host-test.mjs status
 wscript "<安装目录>\launch-deepseek-harness.vbs" --simulate
 ```
 
+## 更新日志
+
+### 0.1.1
+
+- 修复冷启动失败的严重问题：启动器以 `ELECTRON_RUN_AS_NODE=1` 运行，该变量此前会随环境传给即将启动的 `DeepSeek Harness.exe`，导致 DSH 以 Node 模式启动、不创建窗口，动画超时退出后看起来像「闪退 / 打不开」。现在启动应用前会剥掉 `ELECTRON_RUN_AS_NODE` 与 `NODE_OPTIONS`。
+- 无窗口等待从 16s 放宽到 60s、强制收场从 24s 放宽到 90s，慢机器冷启动不再误报超时。
+
 ## License
 
 MIT

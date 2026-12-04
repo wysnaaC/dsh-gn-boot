@@ -143,6 +143,10 @@ wscript "<kit>\launch-deepseek-harness.vbs" --simulate
 
 ## Changelog
 
+### 0.1.2
+
+The settings card now follows the DSH light/dark theme. Every color is taken from the `--dsw-alias-*` theme tokens, so on a dark theme the card is dark with light text instead of white with black text; buttons, banners and error states follow too. The light theme looks the same as before.
+
 ### 0.1.1
 
 - Fix a cold-start failure: the launcher runs with `ELECTRON_RUN_AS_NODE=1`, and that variable used to leak into the spawned `DeepSeek Harness.exe`, which then started in Node mode, never created a window, and made the animation look like a crash. The app is now spawned with `ELECTRON_RUN_AS_NODE` and `NODE_OPTIONS` stripped.

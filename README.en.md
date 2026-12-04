@@ -47,6 +47,8 @@ Restart DSH once after installing the plugin, then open **Settings → 启动动
 
 > Desktop-only: `dsh web` has no desktop window to cover, and the installer will report that it cannot find `DeepSeek Harness.exe`.
 
+> **Install it as a profile bundle.** The market or the `dsh plugin` command above writes `dsh-gn-boot` into the active profile's `dependencies` and `dsh.profile.bundles`. Do not load this plugin only through a development injector (such as dsh-super-injector): runtime-injected entries can be reconciled to `disabled` during startup, which makes the "Startup animation" settings card appear and disappear between launches. If it was injected before, remove the same-name entry from the injector registry and restart, so the injected instance and the bundle instance do not both register `/gn-boot` (the log reports `duplicate prefix route "/gn-boot"`).
+
 ## Usage
 
 | Action | Description |
@@ -106,6 +108,7 @@ The animation shell needs an Electron runtime (`anim-shell\AnimShell.exe` plus s
 - **Shortcuts were reset**: enable again; a DSH reinstall/upgrade may recreate the original shortcuts.
 - **Playback stalls**: make sure the DSH main window is not hidden behind another topmost window; the log records `proc / win / vis / ready` timings.
 - **Conflicts with other startup/theme plugins**: do not let two plugins take over the same shortcuts.
+- **The "Startup animation" card is missing from Settings**: check that `dsh.profile.bundles` in the active profile's `package.json` contains `dsh-gn-boot` and that `dependencies` has the matching entry (market installs write both). If the plugin was previously loaded by a development injector, delete its registry entry and restart; two live instances fail one activation on the duplicate `/gn-boot` route.
 
 ## Uninstall and leftovers
 
@@ -142,6 +145,9 @@ wscript "<kit>\launch-deepseek-harness.vbs" --simulate
 ```
 
 ## Changelog
+
+### 0.1.4
+- Docs: state that the plugin must be installed as a profile bundle, and add troubleshooting for a missing "Startup animation" card (a development injection plus the bundle instance collide on `/gn-boot`).
 
 ### 0.1.3
 

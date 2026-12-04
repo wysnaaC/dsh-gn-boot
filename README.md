@@ -47,6 +47,8 @@ dsh plugin --profile desktop add https://github.com/wysnaaC/dsh-gn-boot/releases
 
 > 这是桌面端插件：`dsh web` 没有可覆盖的桌面窗口，安装器会提示找不到 `DeepSeek Harness.exe`。
 
+> **必须以 profile bundle 形式安装。** 市场安装或上面的 `dsh plugin` 命令会把 `dsh-gn-boot` 同时写进当前 profile 的 `dependencies` 和 `dsh.profile.bundles`。不要只用开发注入器（例如 dsh-super-injector）加载本插件：运行时注入的条目在启动时可能被 loader 对账标记为 `disabled`，设置页的「启动动画」卡片就会时有时无。若之前注入过，请删掉注入器 registry 里的同名条目再重启，避免注入实例与 bundle 实例双开（日志会报 `duplicate prefix route "/gn-boot"`）。
+
 ## 使用
 
 设置页「启动动画」：
@@ -108,6 +110,7 @@ C:\Windows\System32\wscript.exe "<安装目录>\launch-deepseek-harness.vbs"
 - **快捷方式被改回**：重新启用即可；如果 DSH 升级重装了快捷方式，也需要重新启用。
 - **动画一直停在某个阶段**：确认 DSH 主窗口是否被其它置顶窗口挡住；日志里会记录 `proc / win / vis / ready` 各阶段时间。
 - **与其它启动动画/主题插件冲突**：不要同时接管同一批快捷方式，先停用其中一个。
+- **设置里找不到「启动动画」卡片**：确认当前 profile 的 `package.json` 中 `dsh.profile.bundles` 包含 `dsh-gn-boot`，且 `dependencies` 有对应条目（市场安装会自动写入）。如果之前用开发注入器装过，删除注入器 registry 的同名条目并重启；双实例会因 `/gn-boot` 路由重复而让其中一份激活失败。
 
 ## 卸载与残留
 
@@ -146,6 +149,9 @@ wscript "<安装目录>\launch-deepseek-harness.vbs" --simulate
 ```
 
 ## 更新日志
+
+### 0.1.4
+- 文档：说明必须作为 profile bundle 安装，补充「设置页找不到启动动画卡片」的排查步骤（开发注入器与 bundle 双实例会导致 `/gn-boot` 路由冲突）。
 
 ### 0.1.3
 
